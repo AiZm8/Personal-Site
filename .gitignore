@@ -1,0 +1,14 @@
+# Build output and caches
+dist/
+.astro/
+node_modules/
+
+# Test and speed reports
+.lighthouseci/
+test-results/
+playwright-report/
+
+# Local settings
+.env
+.env.*
+.DS_Store
