@@ -1,0 +1,73 @@
+---
+import { Font } from 'astro:assets';
+import TrainLine from '../components/TrainLine.astro';
+import { SITE, stopById, type StopId } from '../data/site';
+import { tempoStyle } from '../world/tempo';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  /** The page's own name. The site name is added for the browser tab. */
+  title: string;
+  description?: string;
+  /** Which stop this page belongs to. It decides the scenery and the current stop. */
+  stop: StopId;
+  /** True for pages that are not on the line, such as the 404 page. No stop is marked current. */
+  offLine?: boolean;
+}
+const { title, description = SITE.description, stop, offLine = false } = Astro.props;
+const station = stopById(stop);
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const preview = new URL('/og/default.jpg', Astro.site);
+---
+<!doctype html>
+<html lang="en" style={tempoStyle}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {offLine && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#5d8fdc" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A small railway station under a big summer sky, with a white station sign and a tall cloud." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-reading" preload />
+    <Font cssVariable="--font-anybody" />
+  </head>
+  <body>
+    <a class="skip" href="#page">Skip to content</a>
+    <div id="world" aria-hidden="true">
+      <div class="sky"></div>
+    </div>
+    <TrainLine current={offLine ? undefined : stop} />
+    <main id="page" data-stop={stop}>
+      <article class="panel paper">
+        {offLine ? (
+          <p class="eyebrow">Off the line</p>
+        ) : (
+          <p class="eyebrow">
+            <span class="stopnum">{station.num}</span>{' '}{station.en}
+          </p>
+        )}
+        <slot />
+      </article>
+    </main>
+    <footer class="site-footer paper">
+      <a href={`mailto:${SITE.email}`}>Email</a>
+      <a href={SITE.github}>GitHub</a>
+      <a href={SITE.resume}>Résumé</a>
+    </footer>
+  </body>
+</html>

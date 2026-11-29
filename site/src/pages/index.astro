@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title={SITE.name} stop="home">
+  <img class="seal" src="/favicon.svg" alt="" width="34" height="34" />
+  <h1>Hi, I’m Charles.</h1>
+  <p class="lede">A software developer who likes small, well-made things. This is my corner of the internet.</p>
+  <p class="actions">
+    <a class="btn btn-primary" href="/projects/">See my projects</a>
+    <a class="btn btn-quiet" href={SITE.resume}>Résumé</a>
+  </p>
+</Base>

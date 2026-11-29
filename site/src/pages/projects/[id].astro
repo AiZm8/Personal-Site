@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = (async () => {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, date, links } = project.data;
+const month = date.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthValue = date.toISOString().slice(0, 7);
+---
+<Base title={title} description={summary} stop="projects">
+  <h1>{title}</h1>
+  <p class="lede">{summary}</p>
+  <p class="meta"><time datetime={monthValue}>{month}</time></p>
+  {(links.repo || links.live) && (
+    <p class="actions">
+      {links.live && <a class="btn btn-primary" href={links.live}>Try it</a>}
+      {links.repo && <a class={links.live ? 'btn btn-quiet' : 'btn btn-primary'} href={links.repo}>See the code</a>}
+    </p>
+  )}
+  <div class="prose">
+    <Content />
+  </div>
+  <p class="actions">
+    <a class="btn btn-quiet" href="/projects/">All projects</a>
+  </p>
+</Base>
